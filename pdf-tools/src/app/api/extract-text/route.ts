@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { PDFParse } from "pdf-parse";
 
 export const runtime = "nodejs";
 
@@ -11,8 +12,9 @@ export async function POST(request: Request) {
     }
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-    const pdfParse = (await import("pdf-parse")).default as (b: Buffer) => Promise<{ text: string }>;
-    const result = await pdfParse(buffer);
+    const parser = new PDFParse({ data: buffer });
+    const result = await parser.getText();
+    await parser.destroy();
     return NextResponse.json({ text: result.text ?? "" });
   } catch (err) {
     console.error(err);

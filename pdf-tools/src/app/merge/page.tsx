@@ -59,7 +59,9 @@ async function mergePdfs(files: File[]): Promise<Blob> {
     copied.forEach((p) => outDoc.addPage(p));
   }
   const mergedBytes = await outDoc.save();
-  return new Blob([mergedBytes], { type: "application/pdf" });
+  const ab = new ArrayBuffer(mergedBytes.byteLength);
+  new Uint8Array(ab).set(mergedBytes);
+  return new Blob([ab], { type: "application/pdf" });
 }
 
 function downloadBlob(blob: Blob, filename: string) {

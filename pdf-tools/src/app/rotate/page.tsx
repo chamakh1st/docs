@@ -78,7 +78,9 @@ async function rotatePdf(file: File, angle: number, ranges: string): Promise<Blo
     page.setRotation(degrees(angle));
   }
   const outBytes = await doc.save();
-  return new Blob([outBytes], { type: "application/pdf" });
+  const ab = new ArrayBuffer(outBytes.byteLength);
+  new Uint8Array(ab).set(outBytes);
+  return new Blob([ab], { type: "application/pdf" });
 }
 
 function parseRanges(input: string, total: number): number[] {

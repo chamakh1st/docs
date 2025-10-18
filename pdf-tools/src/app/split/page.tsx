@@ -65,7 +65,9 @@ async function extractRanges(file: File, ranges: string): Promise<Blob> {
   const copied = await out.copyPages(src, indices);
   copied.forEach((p) => out.addPage(p));
   const bytes = await out.save();
-  return new Blob([bytes], { type: "application/pdf" });
+  const ab = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(ab).set(bytes);
+  return new Blob([ab], { type: "application/pdf" });
 }
 
 function parseRanges(input: string, total: number): number[] {
